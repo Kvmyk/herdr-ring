@@ -1,3 +1,5 @@
+[assembly: System.Runtime.Versioning.SupportedOSPlatform("windows")]
+
 namespace Loupedeck.HerdrRingPlugin;
 
 using HerdrRing.Core;
@@ -6,28 +8,41 @@ public class HerdrRingPlugin : Plugin
 {
     private const string AgentBlockedEvent = "agentBlocked"; // also in package/events
 
-    private HerdrClient? _client;
+    private readonly HerdrClient _client = new();
+    private readonly Lazy<HerdrState> _state;
+    private readonly Lazy<HerdrActions> _actions;
     private RingView? _logged;
+
+    public HerdrRingPlugin()
+    {
+        // Built on first use: buttons load before Load() runs, and the data folder is not known in the constructor.
+        this._state = new(() => new HerdrState(
+            this._client.GetAgentsAsync,
+            this.Cli,
+            () => ModCatalog.Read(HerdrPaths.Mods, HerdrPaths.InstalledJson),
+            new ProjectStore(Path.Combine(this.GetPluginDataDirectory(), "projects.json")))
+        {
+            OnError = e => this.Log.Error(e, "Reading Herdr failed"),
+        });
+        this._actions = new(() => new HerdrActions(this.Cli, this.State, this.RaiseWindowAsync, HerdrPaths.Mods)
+        {
+            Log = line => this.Log.Info(line),
+        });
+    }
 
     public override bool UsesApplicationApiOnly => true;
 
-    public override bool HasNoApplication => true;
+    public override bool HasNoApplication => false;
 
-    internal HerdrState State { get; private set; } = null!;
+    internal IHerdrCli Cli { get; } = new HerdrCli();
 
-    internal HerdrActions Actions { get; private set; } = null!;
+    internal HerdrState State => this._state.Value;
+
+    internal HerdrActions Actions => this._actions.Value;
 
     public override void Load()
     {
         this.PluginEvents.AddEvent(AgentBlockedEvent, "Agent blocked", "A Herdr agent has just stopped and waits for you");
-        var cli = new HerdrCli();
-        this._client = new HerdrClient();
-        this.State = new HerdrState(this._client.GetAgentsAsync, cli, () => ModCatalog.Read(HerdrPaths.Mods, HerdrPaths.InstalledJson),
-            new ProjectStore(Path.Combine(this.GetPluginDataDirectory(), "projects.json")))
-        {
-            OnError = e => this.Log.Error(e, "Reading Herdr failed"),
-        };
-        this.Actions = new HerdrActions(cli, this.State, this.RaiseWindowAsync, HerdrPaths.Mods) { Log = line => this.Log.Info(line) };
         this.State.Changed += this.LogChange;
         this.State.AgentBlocked += this.Vibrate;
         this.State.Start();
@@ -36,7 +51,7 @@ public class HerdrRingPlugin : Plugin
     public override void Unload()
     {
         this.State.Dispose();
-        this._client?.Dispose();
+        this._client.Dispose();
     }
 
     private async Task RaiseWindowAsync() => this.Log.Info($"Window: {await HerdrWindow.RaiseAsync()}");
@@ -61,12 +76,12 @@ public class HerdrRingPlugin : Plugin
     }
 }
 
-// Not tied to an application: the button works in any ring.
+/// <summary>Ties the plugin to the Herdr window, so that Herdr gets a ring of its own.</summary>
 public class HerdrRingApplication : ClientApplication
 {
-    protected override string GetProcessName() => "";
+    protected override string GetProcessName() => "herdr-app";
 
     protected override string GetBundleName() => "";
 
-    public override ClientApplicationStatus GetApplicationStatus() => ClientApplicationStatus.Unknown;
+    public override ClientApplicationStatus GetApplicationStatus() => ClientApplicationStatus.Installed;
 }

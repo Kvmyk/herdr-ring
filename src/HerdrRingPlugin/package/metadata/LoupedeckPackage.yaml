@@ -1,8 +1,8 @@
 type: plugin4
 name: HerdrRing
 displayName: Herdr Ring
-description: Prototype. Shows in the Actions Ring whether a Herdr agent is waiting for you.
-version: 0.1.0
+description: See which Herdr agents wait for you, switch projects and open mods from the Actions Ring.
+version: 0.2.0
 author: herdr-ring
 license: MIT
 icon256x256: Icon256x256.png
@@ -15,5 +15,9 @@ supportedDevices:
 
 pluginCapabilities:
     - HasHapticMapping
+    - HasApplication
+
+applicationPatterns:
+    processNamePattern: ^herdr-app$
 
 minimumLoupedeckVersion: 6.4

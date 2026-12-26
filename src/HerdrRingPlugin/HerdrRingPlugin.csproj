@@ -8,7 +8,7 @@
     <RootNamespace>Loupedeck.HerdrRingPlugin</RootNamespace>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
 
     <!-- bin/<Configuration>/ is the package root, the DLL goes to its bin/ subfolder. -->
     <BaseOutputPath>$(MSBuildThisFileDirectory)bin/</BaseOutputPath>
