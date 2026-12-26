@@ -4,6 +4,8 @@ using HerdrRing.Core;
 
 public class HerdrRingPlugin : Plugin
 {
+    private const string AgentBlockedEvent = "agentBlocked"; // also in package/events
+
     public override bool UsesApplicationApiOnly => true;
 
     public override bool HasNoApplication => true;
@@ -12,11 +14,19 @@ public class HerdrRingPlugin : Plugin
 
     public override void Load()
     {
+        this.PluginEvents.AddEvent(AgentBlockedEvent, "Agent blocked", "A Herdr agent has just stopped and waits for you");
         this.Monitor.Changed += this.LogChange;
+        this.Monitor.AgentBlocked += this.Vibrate;
         this.Monitor.Start();
     }
 
     public override void Unload() => this.Monitor.Dispose();
+
+    private void Vibrate()
+    {
+        this.PluginEvents.RaiseEvent(AgentBlockedEvent);
+        this.Log.Info("Haptic event raised");
+    }
 
     private void LogChange(RingView view)
     {

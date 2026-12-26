@@ -13,4 +13,7 @@ pluginFolderWin: bin
 supportedDevices:
     - LoupedeckCtFamily
 
+pluginCapabilities:
+    - HasHapticMapping
+
 minimumLoupedeckVersion: 6.4

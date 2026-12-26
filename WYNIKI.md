@@ -1,6 +1,6 @@
 # Wyniki prototypu herdr-ring
 
-Status: etap 3 w toku.
+Status: etap 4 w toku.
 
 ## Środowisko (sprawdzone 2026-12-26)
 
@@ -36,8 +36,8 @@ Instrukcja opisuje klasyczny Herdr. Na tym komputerze działa nowsza aplikacja z
 | 0. Środowisko | działa |
 | 1. Połączenie z Herdr | działa: `blocked` prawdziwego agenta Claude Code widoczne po 0,7-0,8 s, `--focus` przełącza kartę w obie strony. Odłączenie i ponowne połączenie sprawdzone tylko na atrapie serwera w testach |
 | 2. Przycisk w Actions Ring | działa: użytkownik potwierdził, że liczba zmienia się przy otwartym kółku, a po ponownym otwarciu jest aktualna; kliknięcie widoczne w logu |
-| 3. Połączenie obu części | w toku: kod i testy gotowe, czeka na sprawdzenie w kółku |
-| 4. Wibracja | nie rozpoczęty |
+| 3. Połączenie obu części | działa: przycisk zrobił się czerwony 0,9 s po zablokowaniu prawdziwego agenta, a kliknięcie wysunęło zasłonięte okno Herdr i pokazało właściwą kartę (potwierdził użytkownik) |
+| 4. Wibracja | w toku: kod i testy gotowe, czeka na sprawdzenie na myszy |
 
 ## Znane problemy
 

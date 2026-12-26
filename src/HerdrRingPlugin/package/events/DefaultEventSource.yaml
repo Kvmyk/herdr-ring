@@ -1,0 +1,4 @@
+events:
+    - name: agentBlocked
+      displayName: Agent blocked
+      description: A Herdr agent has just stopped and waits for you
