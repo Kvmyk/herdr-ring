@@ -1,6 +1,6 @@
 # Wyniki prototypu herdr-ring
 
-Status: etap 4 w toku.
+**Odpowiedź: działa.** Wszystkie trzy cele są spełnione na tym komputerze: przycisk pokazuje stan na żywo, kliknięcie przenosi do agenta, a MX Master 4 wibruje po zablokowaniu. Sprawdzone z jednym prawdziwym agentem (Claude Code).
 
 ## Środowisko (sprawdzone 2026-12-26)
 
@@ -37,7 +37,17 @@ Instrukcja opisuje klasyczny Herdr. Na tym komputerze działa nowsza aplikacja z
 | 1. Połączenie z Herdr | działa: `blocked` prawdziwego agenta Claude Code widoczne po 0,7-0,8 s, `--focus` przełącza kartę w obie strony. Odłączenie i ponowne połączenie sprawdzone tylko na atrapie serwera w testach |
 | 2. Przycisk w Actions Ring | działa: użytkownik potwierdził, że liczba zmienia się przy otwartym kółku, a po ponownym otwarciu jest aktualna; kliknięcie widoczne w logu |
 | 3. Połączenie obu części | działa: przycisk zrobił się czerwony 0,9 s po zablokowaniu prawdziwego agenta, a kliknięcie wysunęło zasłonięte okno Herdr i pokazało właściwą kartę (potwierdził użytkownik) |
-| 4. Wibracja | w toku: kod i testy gotowe, czeka na sprawdzenie na myszy |
+| 4. Wibracja | działa: dokładnie jedna wibracja po zablokowaniu (potwierdził użytkownik), jedno zdarzenie w logu |
+
+## Opóźnienie
+
+Od zmiany statusu w Herdr do zlecenia odświeżenia ikony: 303, 934 i 985 ms (trzy pomiary z logu). Wtyczka pyta co sekundę, więc zwykle będzie to do ok. 1 s. Czasu samego rysowania w kółku nie zmierzono.
+
+## Czego nie sprawdzono na żywo
+
+- Wyłączenie i ponowne włączenie Herdr: wygląd „offline” i brak wibracji po powrocie. Połączenie i wykrywanie blokad są pokryte testami na atrapach.
+- Kilku czekających agentów naraz. Wybór najdłużej czekającego sprawdzają tylko testy.
+- Inni agenci niż Claude Code, zdalne maszyny, macOS i odinstalowanie według README.
 
 ## Znane problemy
 
@@ -46,3 +56,13 @@ Instrukcja opisuje klasyczny Herdr. Na tym komputerze działa nowsza aplikacja z
 - NuGet zgłasza lukę w `YamlDotNet` 16.3.0. To zależność SDK Logitecha i nie trafia do plików pluginu.
 - Według dokumentacji `hc` status na Windowsie nie znika po wyjściu agenta do powłoki, więc przycisk może pokazywać nieaktualny stan.
 - Status `error` nie był opisany w instrukcji. Liczy się jako czekający, bo agent też nie ruszy bez użytkownika.
+
+## Rekomendacja
+
+Rozwijać osobno. `herdr-logi-plugin` jest według swojego opisu tylko na macOS i MX Keypad oraz korzysta z API klasycznego Herdr, a tutaj inne są system, urządzenie i API.
+
+Przed dalszą rozbudową warto najpierw:
+
+1. Sprawdzić na żywo wyłączenie Herdr i kilku agentów naraz.
+2. Rozwiązać zatwierdzanie po każdej kompilacji, np. sprawdzić paczkę `.lplug4`.
+3. Zamienić odpytywanie na `events.subscribe`, jeśli opóźnienie do 1 s okaże się za duże.
