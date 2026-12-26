@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HerdrRing.Console/HerdrRing.Console.csproj" />
+    <Project Path="src/HerdrRing.Core/HerdrRing.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HerdrRing.Tests/HerdrRing.Tests.csproj" />
+  </Folder>
+</Solution>
