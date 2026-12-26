@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -6,5 +6,10 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Embedded: the plugin service loads the assembly without a location, so a file beside it cannot be found. -->
+    <EmbeddedResource Include="herdr-logo-path.txt" LogicalName="herdr-logo-path.txt" />
+  </ItemGroup>
 
 </Project>

@@ -22,3 +22,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+The Herdr logo in src/HerdrRing.Core/herdr-logo-path.txt comes from Herdr
+(https://github.com/herdrdev/herdr), licensed under the Apache License 2.0, see
+[licenses/Apache-2.0.txt](licenses/Apache-2.0.txt). Only its outline is used, recoloured and scaled.
+
+Agent logos are not part of this plugin. It reads them from the Herdr app installed on the computer.
