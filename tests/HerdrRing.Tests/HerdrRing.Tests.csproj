@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HerdrRing.Core\HerdrRing.Core.csproj" />
+    <ProjectReference Include="..\..\tools\HerdrRing.Layout\HerdrRing.Layout.csproj" />
   </ItemGroup>
 
 </Project>
