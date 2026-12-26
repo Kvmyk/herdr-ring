@@ -10,35 +10,35 @@ public class NextBlockedAgentCommand : PluginDynamicCommand
     {
     }
 
-    private HerdrMonitor Monitor => ((HerdrRingPlugin)this.Plugin).Monitor;
+    private HerdrState State => ((HerdrRingPlugin)this.Plugin).State;
 
     protected override bool OnLoad()
     {
-        this.Monitor.Changed += this.Redraw;
+        this.State.Changed += this.Redraw;
         return true;
     }
 
     protected override bool OnUnload()
     {
-        this.Monitor.Changed -= this.Redraw;
+        this.State.Changed -= this.Redraw;
         return true;
     }
 
     protected override void RunCommand(string actionParameter)
     {
-        if (this.Monitor.View.Target is { } agent)
+        if (this.State.Now.View.Target is { } agent)
         {
             _ = this.OpenAsync(agent);
         }
         else
         {
-            this.Plugin.Log.Info($"Click ignored: {this.Monitor.View.Label}");
+            this.Plugin.Log.Info($"Click ignored: {this.State.Now.View.Label}");
         }
     }
 
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize)
     {
-        var view = this.Monitor.View;
+        var view = this.State.Now.View;
         using var b = new BitmapBuilder(imageSize);
         var (background, ink) = view.State switch
         {
@@ -53,7 +53,7 @@ public class NextBlockedAgentCommand : PluginDynamicCommand
         return b.ToImage();
     }
 
-    private void Redraw(RingView view) => this.ActionImageChanged();
+    private void Redraw() => this.ActionImageChanged();
 
     private async Task OpenAsync(AgentInfo agent)
     {
