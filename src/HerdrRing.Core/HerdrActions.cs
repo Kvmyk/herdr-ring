@@ -173,9 +173,9 @@ public sealed class HerdrActions(
             var now = _time.GetUtcNow();
             if (await cli.RunAsync("ls") is { Code: 0 } answer)
             {
-                // An open window lists its projects a moment later; a fresh install has none at all.
+                // An open window knows recent projects first and open ones a moment later; there may be none at all.
                 answeredAt ??= now;
-                if (Projects(answer.Text).Count > 0 || now - answeredAt >= EmptyLimit)
+                if (Projects(answer.Text).Any(p => p.IsOpen) || now - answeredAt >= EmptyLimit)
                 {
                     break;
                 }
@@ -195,7 +195,8 @@ public sealed class HerdrActions(
 
     private async Task SelectAsync(Project project)
     {
-        var id = state.Now.Projects.FirstOrDefault(p => Project.SameFolder(p.Folder, project.Folder))?.Id;
+        var open = state.Now.Projects.Where(p => p.IsOpen && Project.SameFolder(p.Folder, project.Folder)).ToList();
+        var id = (open.FirstOrDefault(p => p.Id == project.Id) ?? open.FirstOrDefault())?.Id;
         if (id is not null)
         {
             await this.DoAsync("space.select", "--id", id);

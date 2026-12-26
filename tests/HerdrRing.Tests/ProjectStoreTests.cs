@@ -13,8 +13,17 @@ public sealed class ProjectStoreTests : IDisposable
     [Fact]
     public void Keeps_the_order_and_marks_everything_closed() // ids are only valid while Herdr runs
     {
-        new ProjectStore(this.FilePath).Save([new("sp1", "b", @"C:\b", true), new(null, "c", @"C:\c")]);
-        Assert.Equal([new Project(null, "b", @"C:\b"), new Project(null, "c", @"C:\c")], new ProjectStore(this.FilePath).Load());
+        var (b, c) = (this.Folder("b"), this.Folder("c"));
+        new ProjectStore(this.FilePath).Save([new("sp1", "b", b, true), new(null, "c", c)]);
+        Assert.Equal([new Project(null, "b", b), new Project(null, "c", c)], new ProjectStore(this.FilePath).Load());
+    }
+
+    [Fact]
+    public void Deleted_folders_and_repeated_ones_are_not_loaded()
+    {
+        var b = this.Folder("b");
+        new ProjectStore(this.FilePath).Save([new("sp1", "b", b), new("sp2", "again", b), new(null, "gone", Path.Combine(_temp.Root, "gone"))]);
+        Assert.Equal("b", Assert.Single(new ProjectStore(this.FilePath).Load()).Name);
     }
 
     [Theory]
@@ -26,7 +35,7 @@ public sealed class ProjectStoreTests : IDisposable
     {
         var store = new ProjectStore(_temp.Write("projects.json", content));
         Assert.Empty(store.Load());
-        store.Save([new(null, "c", @"C:\c")]);
+        store.Save([new(null, "c", this.Folder("c"))]);
         Assert.Single(new ProjectStore(this.FilePath).Load());
     }
 
@@ -47,4 +56,6 @@ public sealed class ProjectStoreTests : IDisposable
         store.Save([new("sp2", "b", @"C:\b")]);
         Assert.False(File.Exists(this.FilePath));
     }
+
+    private string Folder(string name) => Directory.CreateDirectory(Path.Combine(_temp.Root, name)).FullName;
 }

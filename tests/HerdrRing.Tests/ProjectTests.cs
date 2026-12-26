@@ -26,6 +26,14 @@ public class ProjectTests
         Assert.DoesNotContain(Project.ParseList(Ls, f => !f.Contains("gone")), p => p.Name == "gone");
 
     [Fact]
+    public void Open_projects_without_a_folder_are_all_listed_in_the_home_folder() // Herdr leaves the folder empty for home
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var projects = Project.ParseList("""{"spaces":[{"id":"sp1","name":"x","folder":""},{"id":"sp2","name":"y"}],"recent":[]}""");
+        Assert.Equal([new Project("sp1", "x", home), new Project("sp2", "y", home)], projects);
+    }
+
+    [Fact]
     public void Path_as_a_name_is_shortened_to_its_last_part() =>
         Assert.Equal("kubak", new Project(null, @"C:\Users\kubak\", @"C:\Users\kubak").ShortName);
 

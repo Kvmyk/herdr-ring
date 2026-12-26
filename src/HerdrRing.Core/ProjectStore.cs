@@ -11,10 +11,9 @@ public sealed class ProjectStore(string file)
     {
         try
         {
-            return (JsonSerializer.Deserialize<List<Saved?>>(File.ReadAllText(file)) ?? [])
-                .Where(p => p is { Name: not null, Folder: not null })
-                .Select(p => new Project(null, p!.Name!, p.Folder!))
-                .ToList();
+            return Project.Closed((JsonSerializer.Deserialize<List<Saved?>>(File.ReadAllText(file)) ?? [])
+                .Where(p => p is { Name: not null, Folder: not null } && Directory.Exists(p.Folder))
+                .Select(p => new Project(null, p!.Name!, p.Folder!)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {

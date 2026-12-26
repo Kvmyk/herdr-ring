@@ -19,7 +19,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="LogiPluginApi" Version="6.*" ExcludeAssets="runtime;native" />
+    <PackageReference Include="LogiPluginApi" Version="6.4.2.3567" ExcludeAssets="runtime;native" />
     <ProjectReference Include="..\HerdrRing.Core\HerdrRing.Core.csproj" />
     <None Include="package\**\*" />
   </ItemGroup>

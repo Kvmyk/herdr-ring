@@ -19,10 +19,11 @@ public sealed record Project(string? Id, string Name, string Folder, bool Active
     public static IReadOnlyList<Project> ParseList(string lsJson, Func<string, bool>? folderExists = null)
     {
         folderExists ??= Directory.Exists;
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         using var doc = JsonDocument.Parse(lsJson);
         var open = Items(doc, "spaces")
             .Where(s => !s.TryGetProperty("machine", out var machine) || machine.ValueKind == JsonValueKind.Null)
-            .Select(s => new Project(Text(s, "id"), Text(s, "name") ?? "", Text(s, "folder") ?? "", s.TryGetProperty("active", out var a) && a.ValueKind == JsonValueKind.True))
+            .Select(s => new Project(Text(s, "id"), Text(s, "name") ?? "", Text(s, "folder") is { Length: > 0 } folder ? folder : home, s.TryGetProperty("active", out var a) && a.ValueKind == JsonValueKind.True))
             .Where(p => p.IsOpen)
             .OrderByDescending(p => p.Active);
         var recent = Items(doc, "recent")
@@ -32,7 +33,8 @@ public sealed record Project(string? Id, string Name, string Folder, bool Active
         var projects = new List<Project>();
         foreach (var p in open.Concat(recent))
         {
-            if (!projects.Any(known => SameFolder(known.Folder, p.Folder)))
+            // Herdr gives no folder to projects in the home folder; there can be several and each is its own.
+            if ((p.IsOpen && SameFolder(p.Folder, home)) || !projects.Any(known => SameFolder(known.Folder, p.Folder)))
             {
                 projects.Add(p);
             }
@@ -40,6 +42,12 @@ public sealed record Project(string? Id, string Name, string Folder, bool Active
 
         return projects;
     }
+
+    /// <summary>The same projects as they are after Herdr quits: without ids, each folder once.</summary>
+    public static List<Project> Closed(IEnumerable<Project> projects) => projects
+        .Select(p => p with { Id = null, Active = false })
+        .DistinctBy(p => p.Folder.TrimEnd('\\', '/'), StringComparer.OrdinalIgnoreCase)
+        .ToList();
 
     private static IEnumerable<JsonElement> Items(JsonDocument doc, string name) =>
         doc.RootElement.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? list.EnumerateArray() : [];

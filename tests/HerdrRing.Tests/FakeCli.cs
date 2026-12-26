@@ -16,6 +16,9 @@ public sealed class FakeCli : IHerdrCli
     /// <summary>Answers a command line; null means success without output.</summary>
     public Func<string, CliResult?> Answer { get; set; } = _ => null;
 
+    /// <summary>When set, commands wait for this answer.</summary>
+    public Task<CliResult>? Pending { get; set; }
+
     public void Launch()
     {
         this.Launches++;
@@ -26,7 +29,7 @@ public sealed class FakeCli : IHerdrCli
     {
         var line = string.Join(' ', args);
         this.Calls.Add(line);
-        return Task.FromResult(this.Answer(line) ?? new CliResult(0, "{}"));
+        return this.Pending ?? Task.FromResult(this.Answer(line) ?? new CliResult(0, "{}"));
     }
 
     public static CliResult Ok(string text) => new(0, text);

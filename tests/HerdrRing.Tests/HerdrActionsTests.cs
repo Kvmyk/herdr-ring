@@ -75,6 +75,38 @@ public sealed class HerdrActionsTests : IDisposable
     }
 
     [Fact]
+    public async Task Start_waits_for_open_projects_not_only_recent_ones() // recent ones are known earlier
+    {
+        _cli.IsRunning = false;
+        var early = 2;
+        _cli.Answer = line => line == "ls" && early-- > 0
+            ? FakeCli.Ok(System.Text.Json.JsonSerializer.Serialize(new { spaces = Array.Empty<object>(), recent = new[] { new { name = "b", folder = this.Folder("b") } } }))
+            : this.Herdr(line);
+        await _actions.OpenModAsync("notes", this.Folder("b")).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Contains("do space.select --id sp2", _cli.Calls);
+        Assert.DoesNotContain(_cli.Calls, c => c.StartsWith("do space.new"));
+    }
+
+    [Fact]
+    public async Task Of_two_open_projects_in_one_folder_the_clicked_one_is_selected()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        _cli.Answer = line => line == "ls" ? FakeCli.Ok("""{"spaces":[{"id":"sp1","name":"x","folder":""},{"id":"sp2","name":"y","folder":""}]}""") : this.Herdr(line);
+        await _state.PollAsync();
+        await _actions.OpenProjectAsync(new Project("sp2", "y", home)).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Contains("do space.select --id sp2", _cli.Calls);
+    }
+
+    [Fact]
+    public async Task Projects_that_cannot_be_saved_do_not_stop_a_mod()
+    {
+        Directory.CreateDirectory(Path.Combine(_temp.Root, "projects.json"));
+        _cli.IsRunning = false;
+        await _actions.OpenModAsync("notes");
+        Assert.Equal("do mod.open --name notes", _cli.Calls[^1]);
+    }
+
+    [Fact]
     public async Task Missing_herdr_says_so()
     {
         _cli.IsRunning = false;

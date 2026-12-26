@@ -24,6 +24,7 @@ public sealed class HerdrState : IDisposable
     private readonly CancellationTokenSource _stop = new();
     private readonly BlockedDetector _blocked = new();
     private readonly Lock _gate = new();
+    private readonly SemaphoreSlim _projects = new(1); // read, shown and saved by one caller at a time
     private readonly Func<CancellationToken, Task<IReadOnlyList<AgentInfo>>> _readAgents;
     private readonly IHerdrCli _cli;
     private readonly Func<IReadOnlyList<Mod>> _readMods;
@@ -95,16 +96,23 @@ public sealed class HerdrState : IDisposable
             var running = _cli.IsRunning;
             var readApp = _polls++ % AppEvery == 0;
             var mods = readApp ? _readMods() : null;
-            var projects = running && (readApp || !_wasRunning) ? await this.ReadProjectsAsync() : null;
+            await _projects.WaitAsync(cancel);
+            try
+            {
+                var projects = running && (readApp || !_wasRunning) ? await this.ReadProjectsAsync() : null;
+                _wasRunning = running;
+                this.Update(now => new Snapshot(running && agents is not null, agents ?? [], running ? projects ?? now.Projects : Project.Closed(now.Projects), mods ?? now.Mods));
+                this.Save(projects);
+            }
+            finally
+            {
+                _projects.Release();
+            }
 
-            _wasRunning = running;
-            this.Update(now => new Snapshot(running && agents is not null, agents ?? [], running ? projects ?? now.Projects : Closed(now.Projects), mods ?? now.Mods));
             if (newBlock)
             {
                 this.AgentBlocked?.Invoke();
             }
-
-            this.Save(projects);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -115,10 +123,18 @@ public sealed class HerdrState : IDisposable
     /// <summary>Reads the projects now, without waiting for the next poll.</summary>
     public async Task RefreshAppAsync()
     {
-        if (await this.ReadProjectsAsync() is { } projects)
+        await _projects.WaitAsync();
+        try
         {
-            this.Update(now => now with { Projects = projects });
-            this.Save(projects);
+            if (await this.ReadProjectsAsync() is { } projects)
+            {
+                this.Update(now => now with { Projects = projects });
+                this.Save(projects);
+            }
+        }
+        finally
+        {
+            _projects.Release();
         }
     }
 
@@ -136,11 +152,19 @@ public sealed class HerdrState : IDisposable
         }
     }
 
+    /// <summary>A click must not fail because the list could not be written.</summary>
     private void Save(IReadOnlyList<Project>? projects)
     {
-        if (projects is not null)
+        try
         {
-            _store.Save(projects);
+            if (projects is not null)
+            {
+                _store.Save(projects);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            this.OnError?.Invoke(e);
         }
     }
 
@@ -148,8 +172,6 @@ public sealed class HerdrState : IDisposable
         .OrderBy(a => a.Status switch { AgentStatus.Blocked or AgentStatus.Error => 0, AgentStatus.Working => 1, AgentStatus.Done => 2, _ => 3 })
         .ThenBy(a => a.StatusSinceMs ?? long.MaxValue)
         .ToList();
-
-    private static List<Project> Closed(IReadOnlyList<Project> projects) => projects.Select(p => p with { Id = null, Active = false }).ToList();
 
     private void Update(Func<Snapshot, Snapshot> change)
     {

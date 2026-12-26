@@ -28,7 +28,7 @@ public sealed class HerdrStateTests : IDisposable
     [Fact]
     public async Task Closed_herdr_is_not_asked_and_saved_projects_are_used()
     {
-        _store.Save([new(null, "saved", @"C:\saved")]);
+        _store.Save([new(null, "saved", _temp.Root)]);
         _cli.IsRunning = false;
         using var state = this.Create();
         await state.PollAsync();
@@ -65,6 +65,33 @@ public sealed class HerdrStateTests : IDisposable
         _cli.Answer = _ => FakeCli.Ok("not json");
         await state.RefreshAppAsync();
         Assert.Equal("b", state.Now.LastProject?.Name);
+    }
+
+    [Fact]
+    public async Task Projects_that_cannot_be_saved_are_reported_but_still_used()
+    {
+        Directory.CreateDirectory(Path.Combine(_temp.Root, "projects.json")); // a folder where the file should be
+        using var state = this.Create();
+        var errors = new List<Exception>();
+        state.OnError = errors.Add;
+        await state.RefreshAppAsync();
+        Assert.Equal("sp1", state.Now.LastProject?.Id);
+        Assert.Single(errors);
+    }
+
+    [Fact]
+    public async Task Projects_are_read_one_at_a_time() // so an older list never replaces a newer one
+    {
+        using var state = this.Create();
+        var first = new TaskCompletionSource<CliResult>();
+        _cli.Pending = first.Task;
+        var poll = state.PollAsync();
+        _cli.Pending = null;
+        var refresh = state.RefreshAppAsync();
+        Assert.Equal(1, _cli.Calls.Count(c => c == "ls"));
+        first.SetResult(FakeCli.Ok(Ls.Replace("sp1", "old")));
+        await Task.WhenAll(poll, refresh);
+        Assert.Equal("sp1", state.Now.LastProject?.Id);
     }
 
     [Fact]
