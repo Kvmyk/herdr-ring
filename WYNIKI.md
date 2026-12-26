@@ -1,6 +1,6 @@
 # Wyniki prototypu herdr-ring
 
-Status: etap 2 w toku.
+Status: etap 3 w toku.
 
 ## Środowisko (sprawdzone 2026-12-26)
 
@@ -35,13 +35,14 @@ Instrukcja opisuje klasyczny Herdr. Na tym komputerze działa nowsza aplikacja z
 |---|---|
 | 0. Środowisko | działa |
 | 1. Połączenie z Herdr | działa: `blocked` prawdziwego agenta Claude Code widoczne po 0,7-0,8 s, `--focus` przełącza kartę w obie strony. Odłączenie i ponowne połączenie sprawdzone tylko na atrapie serwera w testach |
-| 2. Przycisk w Actions Ring | w toku: plugin wykryty, czeka na ręczne zatwierdzenie |
-| 3. Połączenie obu części | nie rozpoczęty |
+| 2. Przycisk w Actions Ring | działa: użytkownik potwierdził, że liczba zmienia się przy otwartym kółku, a po ponownym otwarciu jest aktualna; kliknięcie widoczne w logu |
+| 3. Połączenie obu części | w toku: kod i testy gotowe, czeka na sprawdzenie w kółku |
 | 4. Wibracja | nie rozpoczęty |
 
 ## Znane problemy
 
-- Logi Plugin Service nie ładuje niepodpisanego pluginu (`PackageNotSigned`), dopóki użytkownik go nie zatwierdzi. Link zatwierdzający zawiera sumę kontrolną, więc być może trzeba będzie to powtarzać po każdej kompilacji.
+- Logi Plugin Service nie ładuje niepodpisanego pluginu (`PackageNotSigned`), dopóki użytkownik go nie zatwierdzi. Zgoda dotyczy jednej kompilacji: po zmianie kodu trzeba ją powtórzyć. Działa tylko z Options+ (po restarcie Logi Plugin Service); link uruchomiony z terminala kończy się `AccessDenied`.
 - `LogiPluginTool.exe` z folderu Logi Plugin Service nie działa (brak pliku DLL). Na razie nie jest potrzebny.
 - NuGet zgłasza lukę w `YamlDotNet` 16.3.0. To zależność SDK Logitecha i nie trafia do plików pluginu.
 - Według dokumentacji `hc` status na Windowsie nie znika po wyjściu agenta do powłoki, więc przycisk może pokazywać nieaktualny stan.
+- Status `error` nie był opisany w instrukcji. Liczy się jako czekający, bo agent też nie ruszy bez użytkownika.
