@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/HerdrRing.Console/HerdrRing.Console.csproj" />
     <Project Path="src/HerdrRing.Core/HerdrRing.Core.csproj" />
+    <Project Path="src/HerdrRingPlugin/HerdrRingPlugin.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/HerdrRing.Tests/HerdrRing.Tests.csproj" />

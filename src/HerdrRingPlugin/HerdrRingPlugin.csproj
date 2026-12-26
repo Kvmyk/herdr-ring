@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Packaging and linking targets adapted from mx-dev-kit (MIT), see README.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Loupedeck.HerdrRingPlugin</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <Version>0.1.0</Version>
+
+    <!-- bin/<Configuration>/ is the package root, the DLL goes to its bin/ subfolder. -->
+    <BaseOutputPath>$(MSBuildThisFileDirectory)bin/</BaseOutputPath>
+    <OutputPath>$(BaseOutputPath)$(Configuration)/bin/</OutputPath>
+    <PackageRoot>$(BaseOutputPath)$(Configuration)/</PackageRoot>
+    <LinkTarget>$([System.IO.Path]::GetFullPath('$(BaseOutputPath)$(Configuration)'))</LinkTarget>
+    <LinkFile>$(LocalAppData)/Logi/LogiPluginService/Plugins/$(MSBuildProjectName).link</LinkFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LogiPluginApi" Version="6.*" ExcludeAssets="runtime;native" />
+    <ProjectReference Include="..\HerdrRing.Core\HerdrRing.Core.csproj" />
+    <None Include="package\**\*" />
+  </ItemGroup>
+
+  <!-- LogiPluginApi brings StyleCop along. -->
+  <Target Name="DropStyleCop" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('StyleCop'))" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CopyPackage" AfterTargets="PostBuildEvent">
+    <ItemGroup>
+      <PackageFiles Include="package\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(PackageRoot)%(RecursiveDir)" />
+  </Target>
+
+  <!-- Opt-in: dotnet build src/HerdrRingPlugin -p:LinkPlugin=true -->
+  <Target Name="LinkToPluginService" AfterTargets="CopyPackage" Condition="'$(LinkPlugin)' == 'true'">
+    <WriteLinesToFile File="$(LinkFile)" Lines="$(LinkTarget)" Overwrite="true" />
+    <Exec Command="start loupedeck://plugin/HerdrRing/reload" ContinueOnError="true" />
+  </Target>
+
+</Project>
