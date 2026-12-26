@@ -3,7 +3,16 @@ namespace Loupedeck.HerdrRingPlugin;
 using HerdrRing.Core;
 
 /// <summary>A button's picture and the name shown next to the pointer.</summary>
-public sealed record ButtonLook(string Svg, string Label);
+public sealed record ButtonLook(string Svg, string Label)
+{
+    /// <summary>A starting or failed action replaces the usual look.</summary>
+    public static ButtonLook For(ActionStatus status, Func<ButtonLook> usual) => status.Phase switch
+    {
+        ActionPhase.Starting => new ButtonLook(RingArt.Starting, Texts.Get("herdr.starting")),
+        ActionPhase.Failed => new ButtonLook(RingArt.Failed, Texts.Get("error." + status.Code, status.Detail ?? "")),
+        _ => usual(),
+    };
+}
 
 /// <summary>A live button: redraws when Herdr or a running action changes, and shows how its own action goes.</summary>
 public abstract class HerdrCommandBase : PluginDynamicCommand
@@ -63,14 +72,6 @@ public abstract class HerdrCommandBase : PluginDynamicCommand
 
     private string Key(string? parameter) => $"{this.GetType().Name} {parameter}".TrimEnd();
 
-    private ButtonLook CurrentLook(string? parameter)
-    {
-        var status = this.Actions.StatusOf(this.Key(parameter));
-        return status.Phase switch
-        {
-            ActionPhase.Starting => new ButtonLook(RingArt.Starting, Texts.Get("herdr.starting")),
-            ActionPhase.Failed => new ButtonLook(RingArt.Failed, Texts.Get("error." + status.Code, status.Detail ?? "")),
-            _ => this.LookOf(parameter ?? ""),
-        };
-    }
+    private ButtonLook CurrentLook(string? parameter) =>
+        ButtonLook.For(this.Actions.StatusOf(this.Key(parameter)), () => this.LookOf(parameter ?? ""));
 }

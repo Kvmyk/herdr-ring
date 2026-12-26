@@ -20,6 +20,8 @@ public static class Texts
         ["button.palette"] = ("Command palette", "Paleta komend"),
         ["mods.none"] = ("No mods", "Brak modów"),
         ["mod.in"] = ("{0} · {1}", "{0} · {1}"),
+        ["mod.choose"] = ("Choose a mod", "Wybierz mod"),
+        ["project.last"] = ("Last used project", "Ostatnio używany projekt"),
         ["error.notInstalled"] = ("Install Herdr first", "Zainstaluj Herdr"),
         ["error.startTimeout"] = ("Herdr did not start", "Herdr się nie uruchomił"),
         ["error.modMissing"] = ("No mod {0}", "Brak modu {0}"),
