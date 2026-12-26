@@ -1,42 +1,96 @@
-# herdr-ring
+# Herdr Ring
 
-Prototyp wtyczki do Logitech Actions Ring. Przycisk **Next blocked agent** pokazuje, czy jakiś agent w Herdr czeka na Ciebie, a kliknięcie otwiera tego, który czeka najdłużej. MX Master 4 wibruje raz, gdy agent się zablokuje.
+Control [Herdr](https://github.com/herdrdev/herdr) from your mouse. This Logitech plugin gives the Herdr app its own Actions Ring: see which agents wait for you, jump to them, switch projects, start agents and open mods. From any other app, one click starts Herdr.
 
-Działa na Windowsie z nową aplikacją Herdr (`herdr-app` + `hc`). Nie obsługuje klasycznego `herdr`. Wyniki testów są w [WYNIKI.md](WYNIKI.md).
+![The Herdr ring and the states of an agent](docs/images/ring.png)
 
-## Wymagania
+[Po polsku](#po-polsku)
 
-- .NET 10 SDK
-- Logi Options+ z Logi Plugin Service 6.4 lub nowszym
-- uruchomiona aplikacja Herdr
+## What you need
 
-## Budowanie i podłączenie
+- Windows 10 or 11
+- A Logitech device that opens the Actions Ring, for example the MX Master 4
+- Logi Options+ with Logi Plugin Service 6.4 or newer
+- The Herdr app (`herdr-app`). The classic terminal `herdr` is not supported.
+
+## Install
+
+1. Download `HerdrRing.lplug4` from the releases of this repository and open it.
+2. Options+ asks you to approve **Herdr Ring**, because the plugin is not signed. If it does not ask, click **Restart Logi Plugin Service** in the Options+ settings.
+3. Open Herdr and press the Actions Ring button. The ring is ready.
+
+## The Herdr ring
+
+It appears when the Herdr window is active.
+
+| Button | What a click does |
+|---|---|
+| Waiting for you | Opens the agent that has waited longest. The number shows how many wait |
+| Agents | Lists up to 8 agents, those waiting first. Opens the one you pick |
+| Projects | Open projects are filled, recent ones are outlined. Opens the one you pick |
+| New agent | Starts Claude Code, Codex, OpenCode or Pi in a new tab |
+| Mods | Lists the mods you installed in Herdr. Opens the one you pick |
+| New terminal | Opens a terminal tab |
+| Changes | Shows the git changes of the project |
+| Command palette | Opens the Herdr palette |
+
+You can replace any button in Options+. The MX Master 4 also vibrates once when an agent stops and waits for you.
+
+## Buttons for your ordinary ring
+
+Drag these from the Herdr plugin in Options+ to the ring you use in other apps:
+
+- **Herdr** starts Herdr or shows its window. If an agent waits, it opens that agent.
+- **Mods** has one button for each mod you installed. It starts Herdr if needed and opens the mod in the project you used last.
+- **Mod in a project** opens the mod you choose in the project you choose, for example your review mod in your shop project. It also starts Herdr if needed.
+
+## Mods
+
+A mod you install in Herdr appears here within a few seconds, with nothing to set up. Mods that come with Herdr are not listed.
+
+Making a mod? The button uses `logo.svg` from the mod's folder, then `icon.svg`, then `<name>.svg`. Without one it shows the first letters of the name. Keep the file under 200 KB and do not link to other files, or it is ignored.
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| Red `!` for a few seconds | The click failed. The label says why |
+| Grey ram with a dashed rim | Herdr is not running. Click to start it |
+| Grey, faded letters | The mod on this button is gone. Install it again or remove the button |
+| Text instead of pictures, or no buttons | Restart Logi Plugin Service in Options+ and approve the plugin again |
+
+The log is in `%LOCALAPPDATA%\Logi\LogiPluginService\Logs\plugin_logs\HerdrRing.log`.
+
+## Uninstall
+
+Remove **Herdr Ring** in the plugin list in Options+, then restart Logi Plugin Service.
+
+## Build it yourself
+
+You need the .NET 10 SDK.
 
 ```powershell
 dotnet test tests/HerdrRing.Tests
-dotnet build src/HerdrRingPlugin -p:LinkPlugin=true
+dotnet build src/HerdrRingPlugin -p:LinkPlugin=true   # builds and links this folder to Options+
+./tools/package.ps1                                   # makes HerdrRing.lplug4
 ```
 
-Druga komenda buduje wtyczkę i tworzy plik `%LOCALAPPDATA%\Logi\LogiPluginService\Plugins\HerdrRingPlugin.link`, który wskazuje na folder projektu. Potem w Options+:
+Options+ asks for approval again after every build. To remove the link, delete `%LOCALAPPDATA%\Logi\LogiPluginService\Plugins\HerdrRingPlugin.link`.
 
-1. Zatwierdź **Herdr Ring** („Zatwierdź i załaduj”). Jeśli nie ma prośby, w ustawieniach kliknij **Restart Logi Plugin Service**. Po każdej zmianie kodu zgodę trzeba powtórzyć.
-2. Przeciągnij **Next blocked agent** (grupa „Herdr”) na Actions Ring.
+The ready-made ring comes from code. After changing it, run `dotnet run --project tools/HerdrRing.Layout`. Checks that need a real mouse are in [docs/manual-checks.md](docs/manual-checks.md).
 
-Log wtyczki: `%LOCALAPPDATA%\Logi\LogiPluginService\Logs\plugin_logs\HerdrRing.log`
+To see agents without a Logitech device, run `dotnet run --project src/HerdrRing.Console`.
 
-Podgląd agentów bez Logitecha: `dotnet run --project src/HerdrRing.Console`. Przejście do agenta: `dotnet run --project src/HerdrRing.Console -- --focus t7`.
+## Po polsku
 
-## Odinstalowanie
+Wtyczka daje aplikacji Herdr własne kółko Actions Ring. Pokazuje, którzy agenci czekają, przenosi do nich, zmienia projekty i otwiera mody. Napisy na przyciskach na żywo są po polsku, gdy system jest po polsku.
 
-1. Usuń przycisk z Actions Ring w Options+.
-2. Usuń plik `.link`:
+1. Pobierz `HerdrRing.lplug4` z wydań tego repozytorium i otwórz plik.
+2. Zatwierdź **Herdr Ring** w Options+. Jeśli nie ma prośby, kliknij w ustawieniach **Restart Logi Plugin Service**.
+3. Otwórz Herdr i naciśnij przycisk Actions Ring.
 
-   ```powershell
-   Remove-Item "$env:LOCALAPPDATA\Logi\LogiPluginService\Plugins\HerdrRingPlugin.link"
-   ```
+Żeby uruchamiać Herdr z innych aplikacji, przeciągnij w Options+ przycisk **Herdr** do zwykłego kółka. Przycisk **Mod in a project** jednym kliknięciem uruchamia Herdr i otwiera wybrany mod w wybranym projekcie.
 
-3. W ustawieniach Options+ kliknij **Restart Logi Plugin Service**.
+## License
 
-## Źródła
-
-Sposób pakowania i podłączania wtyczki pochodzi z [mx-dev-kit](https://github.com/lesjoiesducode/mx-dev-kit) (MIT), zobacz [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+MIT, see [LICENSE](LICENSE). Parts by others are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). This project is not made by Logitech or Herdr.

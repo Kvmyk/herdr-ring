@@ -36,6 +36,7 @@
       <PackageFiles Include="package\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(PackageRoot)%(RecursiveDir)" />
+    <Copy SourceFiles="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md;..\..\licenses\Apache-2.0.txt" DestinationFolder="$(PackageRoot)licenses" />
   </Target>
 
   <!-- Opt-in: dotnet build src/HerdrRingPlugin -p:LinkPlugin=true -->
