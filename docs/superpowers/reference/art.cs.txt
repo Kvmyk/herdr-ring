@@ -1,0 +1,100 @@
+// Approved look, copied from the throwaway test plugin. Reference for RingArt.cs, not compiled.
+internal static class Art
+{
+    public const string Red = "#d92d2d", Yellow = "#f2c230", Green = "#35b46a", Blue = "#4a8dff", Grey = "#7c7f86", Ink = "#1b1b1e", Ivory = "#f4f1e9";
+    private static readonly string Ram = File.ReadAllText(Path.Combine(Path.GetDirectoryName(typeof(Art).Assembly.Location)!, "ram.txt"));
+    private static readonly string[] ProjectColors = ["#7a5af0", "#0e8f8a", "#b4578f", "#a8642a", "#5c8a2e", "#c2453f"];
+    private static readonly string Icons = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config", "herdr-app", "icons");
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> Logos = new();
+
+    // A vector image is shrunk to the inner 32 of 48 px, a bitmap fills the whole button. So: draw as SVG, hand over pixels.
+    public static BitmapImage Draw(string body, PluginImageSize size) => BitmapImageExtensions.VectorToBitmap(Vector(body), size);
+    public static BitmapImage Vector(string body) => BitmapImage.FromSvg($"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"256\" height=\"256\" viewBox=\"0 0 100 100\">{body}</svg>");
+
+    private static string Disc(string fill = Ink) => $"<rect width=\"100\" height=\"100\" fill=\"{fill}\"/><circle cx=\"50\" cy=\"50\" r=\"49\" fill=\"none\" stroke=\"#ffffff\" stroke-opacity=\".22\" stroke-width=\"2\"/>";
+    private static string Rim(string c, string extra = "") => $"<circle cx=\"50\" cy=\"50\" r=\"45.5\" fill=\"none\" stroke=\"{c}\" stroke-width=\"7\" {extra}/>";
+    private static string Text(string s, double x, double y, int size, string c = Ivory) => FormattableString.Invariant($"<text x=\"{x}\" y=\"{y}\" text-anchor=\"middle\" font-family=\"Segoe UI\" font-weight=\"800\" font-size=\"{size}\" fill=\"{c}\">{System.Security.SecurityElement.Escape(s)}</text>");
+    private static string Line(string d, string c, double w) => FormattableString.Invariant($"<path d=\"{d}\" fill=\"none\" stroke=\"{c}\" stroke-width=\"{w}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>");
+    private static string Badge(string c, string mark) => $"<g transform=\"translate(-4 4)\"><circle cx=\"77\" cy=\"23\" r=\"20\" fill=\"{Ink}\"/><circle cx=\"77\" cy=\"23\" r=\"16.5\" fill=\"{c}\"/>{mark}</g>";
+    private static string Number(string n, string c) => Text(n, 77, 32, 25, c);
+
+    // static buttons and folders
+    public static readonly string Agents = Disc() + $"<g transform=\"translate(-7 -7) scale(1.16)\">{Line("M34 27h34a7 7 0 0 1 7 7v24M30 37h28a7 7 0 0 1 7 7v20a7 7 0 0 1-7 7H30a7 7 0 0 1-7-7V44a7 7 0 0 1 7-7ZM32 48l7 6-7 6M45 60h9", Ivory, 5)}</g>";
+    public static readonly string Projects = Disc() + $"<g transform=\"translate(-7 -6) scale(1.14)\">{Line("M25 66V35a5 5 0 0 1 5-5h12l7 8h21a5 5 0 0 1 5 5v23a5 5 0 0 1-5 5H30a5 5 0 0 1-5-5Z", Ivory, 5)}</g>";
+    public static readonly string NewAgent = Disc() + $"<g transform=\"translate(-8 -6) scale(1.14)\">{Line("M52 31H32a7 7 0 0 0-7 7v26a7 7 0 0 0 7 7h34a7 7 0 0 0 7-7V52M35 46l7 6-7 6M48 59h10M69 23v18M60 32h18", Ivory, 5)}</g>";
+    public static readonly string Mods = Disc() + $"<g transform=\"translate(-7 -7) scale(1.14)\" fill=\"none\" stroke=\"{Ivory}\" stroke-width=\"5\" stroke-linejoin=\"round\"><rect x=\"28\" y=\"30\" width=\"17\" height=\"17\" rx=\"4\"/><rect x=\"28\" y=\"54\" width=\"17\" height=\"17\" rx=\"4\"/><rect x=\"52\" y=\"54\" width=\"17\" height=\"17\" rx=\"4\"/><rect x=\"53\" y=\"27\" width=\"17\" height=\"17\" rx=\"4\" transform=\"rotate(45 61.5 35.5)\"/></g>";
+    public static readonly string Terminal = Disc() + Line("M32 27h36a9 9 0 0 1 9 9v28a9 9 0 0 1-9 9H32a9 9 0 0 1-9-9V36a9 9 0 0 1 9-9ZM35 42l9 8-9 8M52 59h13", Ivory, 6);
+    public static readonly string Changes = Disc() + "<g transform=\"translate(17 17) scale(2.75)\" fill=\"none\" stroke=\"#f4f1e9\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6\" cy=\"6\" r=\"2.6\"/><circle cx=\"18\" cy=\"18\" r=\"2.6\"/><path d=\"M6 8.6V14a4 4 0 0 0 4 4h5M12.5 15l3 3-3 3\"/></g>";
+    public static readonly string Palette = Disc() + Line("M25 45a20 20 0 1 0 40 0a20 20 0 1 0-40 0M60 60l16 16", Ivory, 6);
+    public static readonly string Plus = Disc() + Line("M50 32v36M32 50h36", Grey, 6), Empty = Disc() + $"<circle cx=\"50\" cy=\"50\" r=\"5\" fill=\"{Grey}\"/>";
+
+    // live buttons
+    private const string Bubble = "M28 24h44a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H53L38 84V70H28a10 10 0 0 1-10-10V34a10 10 0 0 1 10-10Z";
+    public static string Waiting(string n) => Disc(Red) + $"<path d=\"{Bubble}\" fill=\"{Ivory}\"/>" + Text(n, 50, 61, 39, Red);
+    public static readonly string Calm = Disc() + Line(Bubble, Ivory, 5) + Line("M37 47l9 9 17-18", Green, 7);
+    public static string Tile(string l, string c, bool open = true) => Disc() + $"<rect x=\"21\" y=\"21\" width=\"58\" height=\"58\" rx=\"16\" fill=\"{(open ? c : Ink)}\" stroke=\"{c}\" stroke-width=\"5\"/>" + Text(l, 50, 61, 31);
+
+    private static string Sheep(double opacity = 1) => $"<g transform=\"translate(22 22) scale(.56)\" opacity=\"{opacity.ToString(System.Globalization.CultureInfo.InvariantCulture)}\"><path transform=\"scale(.1309) translate(-130 -130) translate(-80 967) scale(.22 -.22)\" d=\"{Ram}\" fill=\"{Ivory}\"/></g>";
+    public static readonly string Off = Disc() + Rim(Grey, "stroke-dasharray=\"4 10.3\"") + Sheep(.5), Starting = Disc() + Rim(Ivory, "stroke-dasharray=\"75 211\" transform=\"rotate(-90 50 50)\"") + Sheep(.8), Clear = Disc() + Rim(Green) + Sheep();
+    public static string Working(string n) => Disc() + Rim(Yellow, Dashes) + Sheep() + Badge(Yellow, Number(n, Ink));
+    public static string Needed(string n) => Disc(Red) + Sheep() + Badge(Ivory, Number(n, Red));
+    private const string Dashes = "stroke-dasharray=\"54 17.47\" transform=\"rotate(-60 50 50)\"";
+
+    public static string Agent(string app, AgentStatus st) => Disc() + st switch
+    {
+        AgentStatus.Blocked or AgentStatus.Error => Rim(Red) + Logo(app, 46) + Badge(Red, Line("M77 14v10M77 31.5v.2", Ivory, 5.5)),
+        AgentStatus.Working => Rim(Yellow, Dashes) + Logo(app, 46),
+        AgentStatus.Done => Rim(Blue) + Logo(app, 46) + Badge(Blue, Line("M70 23.5l5 5 9-10", Ivory, 5)),
+        _ => Logo(app, 46),
+    };
+    public static string NewAgentOf(string app) => Disc() + Logo(app, 54);
+
+    // Herdr ships the logos of the agents it knows; the plugin reads them from there.
+    private static string Logo(string app, int size)
+    {
+        // the files leave different margins, this makes the marks look equally big
+        var k = size * (app switch { "opencode" => 1.2, "pi" => 1.4, "codex" => 1.4, _ => 1.08 }) / 100;
+        return FormattableString.Invariant($"<g transform=\"translate({50 - (50 * k)} {50 - (50 * k)}) scale({k})\">{Logos.GetOrAdd(app, ReadLogo)}</g>");
+    }
+
+    private static string ReadLogo(string app)
+    {
+        var name = new[] { app, app.Split('-')[0], "agent" }.First(n => n == "agent" || (n.All(c => char.IsLetterOrDigit(c) || c == '-') && File.Exists(Path.Combine(Icons, n + ".svg"))));
+        return ReadSvg(Path.Combine(Icons, name + ".svg")) ?? Text(Mono(app), 50, 72, 60);
+    }
+
+    public static string Mod(string mod)
+    {
+        var dir = Path.Combine(Path.GetDirectoryName(Icons)!, "mods", mod);
+        var logo = new[] { "logo.svg", "icon.svg", mod + ".svg" }.Select(f => Path.Combine(dir, f)).Where(File.Exists).Select(ReadSvg).FirstOrDefault(x => x is not null);
+        return logo is null ? Tile(Mono(mod), "#4a4f59") : Disc() + (File.Exists(Path.Combine(dir, "logo.svg")) ? $"<g transform=\"translate(9 9) scale(.82)\">{logo}</g>" : $"<g transform=\"translate(20 20) scale(.6)\">{logo}</g>");
+    }
+
+    private static string? ReadSvg(string path)
+    {
+        try
+        {
+            var svg = System.Xml.Linq.XElement.Load(path);
+            var box = svg.Attribute("viewBox")!.Value.Split(' ').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            var keep = string.Join(" ", svg.Attributes().Where(a => a.Name.LocalName is "fill" or "fill-rule" || a.Name.LocalName.StartsWith("stroke")).Select(a => $"{a.Name.LocalName}=\"{a.Value}\""));
+            if (!keep.Contains("fill=")) { keep += $" fill=\"{Ivory}\""; }
+            var parts = svg.Elements().Where(e => e.Name.LocalName != "title").ToList();
+            // a white tile under a coloured mark (Codex) is a background, not part of the logo
+            static bool White(System.Xml.Linq.XElement e) => e.Attribute("fill")?.Value.ToLowerInvariant() is "#fff" or "#ffffff" or "white";
+            if (parts.Count > 1 && White(parts[0]) && parts.Skip(1).Any(e => e.Attribute("fill") is not null && !White(e))) { parts.RemoveAt(0); }
+            var body = string.Concat(parts.Select(e => e.ToString()));
+            return FormattableString.Invariant($"<g transform=\"scale({100 / box[2]}) translate({-box[0]} {-box[1]})\" {keep}>{body}</g>").Replace("currentColor", Ivory);
+        }
+        catch (Exception) { return null; }
+    }
+
+    public static string Color(Project p) => ProjectColors[Math.Abs(p.Folder.ToLowerInvariant().Aggregate(17, (h, c) => unchecked((h * 31) + c)) % 6)];
+    public static string Name(Project p) => p.Name.Contains('\\') || p.Name.Contains('/') ? Path.GetFileName(p.Name.TrimEnd('\\', '/')) : p.Name;
+    public static string App(string app) => app switch { "claude-code" or "claude" => "Claude Code", "codex" => "Codex", "opencode" => "OpenCode", "pi" => "Pi", _ => app };
+    public static string Mono(string s)
+    {
+        var words = s.Split([' ', '-', '_', '.'], StringSplitOptions.RemoveEmptyEntries);
+        return (words.Length > 1 ? $"{words[0][0]}{words[1][0]}" : s.Length > 1 ? s[..2] : s).ToUpperInvariant();
+    }
+}
+
