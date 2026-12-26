@@ -15,15 +15,19 @@ public class HerdrRingPlugin : Plugin
 
     internal HerdrState State { get; private set; } = null!;
 
+    internal HerdrActions Actions { get; private set; } = null!;
+
     public override void Load()
     {
         this.PluginEvents.AddEvent(AgentBlockedEvent, "Agent blocked", "A Herdr agent has just stopped and waits for you");
+        var cli = new HerdrCli();
         this._client = new HerdrClient();
-        this.State = new HerdrState(this._client.GetAgentsAsync, new HerdrCli(), () => ModCatalog.Read(HerdrPaths.Mods, HerdrPaths.InstalledJson),
+        this.State = new HerdrState(this._client.GetAgentsAsync, cli, () => ModCatalog.Read(HerdrPaths.Mods, HerdrPaths.InstalledJson),
             new ProjectStore(Path.Combine(this.GetPluginDataDirectory(), "projects.json")))
         {
             OnError = e => this.Log.Error(e, "Reading Herdr failed"),
         };
+        this.Actions = new HerdrActions(cli, this.State, this.RaiseWindowAsync, HerdrPaths.Mods) { Log = line => this.Log.Info(line) };
         this.State.Changed += this.LogChange;
         this.State.AgentBlocked += this.Vibrate;
         this.State.Start();
@@ -34,6 +38,8 @@ public class HerdrRingPlugin : Plugin
         this.State.Dispose();
         this._client?.Dispose();
     }
+
+    private async Task RaiseWindowAsync() => this.Log.Info($"Window: {await HerdrWindow.RaiseAsync()}");
 
     private void Vibrate()
     {

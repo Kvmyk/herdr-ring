@@ -32,7 +32,7 @@ public static partial class HerdrWindow
         }
 
         // Launching herdr-app while it runs only raises the existing window.
-        Process.Start(new ProcessStartInfo(HerdrApp.ExePath) { UseShellExecute = true })?.Dispose();
+        Process.Start(new ProcessStartInfo(HerdrPaths.AppExe) { UseShellExecute = true })?.Dispose();
         await Task.Delay(700);
         return GetForegroundWindow() == window ? "raised through herdr-app" : "Windows refused to raise the window";
     }

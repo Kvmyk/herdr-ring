@@ -2,9 +2,9 @@ using HerdrRing.Core;
 
 if (args is ["--focus", var terminal])
 {
-    var error = await HerdrApp.FocusAgentAsync(terminal);
-    Console.WriteLine(error is null ? $"focused {terminal}" : $"focus failed: {error}");
-    return error is null ? 0 : 1;
+    var result = await new HerdrCli().RunAsync("do", "agent.focus", "--terminal", terminal);
+    Console.WriteLine(result.Code == 0 ? $"focused {terminal}" : $"focus failed: {result.Text.Trim()}");
+    return result.Code == 0 ? 0 : 1;
 }
 
 if (args.Length > 0)

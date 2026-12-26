@@ -28,7 +28,7 @@ public class NextBlockedAgentCommand : PluginDynamicCommand
     {
         if (this.State.Now.View.Target is { } agent)
         {
-            _ = this.OpenAsync(agent);
+            _ = ((HerdrRingPlugin)this.Plugin).Actions.Run("waiting", () => ((HerdrRingPlugin)this.Plugin).Actions.OpenAgentAsync(agent.Terminal));
         }
         else
         {
@@ -54,18 +54,4 @@ public class NextBlockedAgentCommand : PluginDynamicCommand
     }
 
     private void Redraw() => this.ActionImageChanged();
-
-    private async Task OpenAsync(AgentInfo agent)
-    {
-        try
-        {
-            var error = await HerdrApp.FocusAgentAsync(agent.Terminal);
-            var window = error is null ? await HerdrWindow.RaiseAsync() : "not raised";
-            this.Plugin.Log.Info($"Click: {agent.Terminal} {error ?? "focused"}, window: {window}");
-        }
-        catch (Exception e)
-        {
-            this.Plugin.Log.Error(e, $"Could not open {agent.Terminal}");
-        }
-    }
 }
