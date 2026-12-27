@@ -1,10 +1,23 @@
 # Herdr Ring
 
-Control [Herdr](https://github.com/herdrdev/herdr) from your mouse. This Logitech plugin gives the Herdr app its own Actions Ring: see which agents wait for you, jump to them, switch projects, start agents and open mods. From any other app, one click starts Herdr.
+**Run your coding agents from your mouse.** Herdr Ring is a Logitech plugin that gives the [Herdr](https://github.com/herdrdev/herdr) app its own Actions Ring on the MX Master 4 and other Logitech devices.
 
-![The Herdr ring and the states of an agent](docs/images/ring.png)
+[![CI](https://github.com/Kvmyk/herdr-mx/actions/workflows/ci.yml/badge.svg)](https://github.com/Kvmyk/herdr-mx/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Kvmyk/herdr-mx)](https://github.com/Kvmyk/herdr-mx/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
 
-[Po polsku](#po-polsku)
+![Demo: the ring starts Herdr, jumps to an agent that waits, and opens a mod](docs/images/demo.gif)
+
+*An animation made with the plugin's real buttons. Herdr's window is simplified.*
+
+- **See who needs you.** The ring counts waiting agents, and the MX Master 4 vibrates when one stops.
+- **Jump there with one click**, even when Herdr is hidden behind other windows.
+- **Start Herdr from any app**, straight into the mod and project you choose.
+- **Works with your mods.** Every Herdr mod you install gets its own button.
+- **Shows your agents by their logos:** Claude Code, Codex, OpenCode, Pi and others Herdr knows.
+
+[Install](#install) · [The ring](#the-herdr-ring) · [Mods](#mods) · [Troubleshooting](#when-something-goes-wrong) · [Po polsku](#po-polsku)
 
 ## What you need
 
@@ -15,13 +28,15 @@ Control [Herdr](https://github.com/herdrdev/herdr) from your mouse. This Logitec
 
 ## Install
 
-1. Download `HerdrRing.lplug4` from the releases of this repository and open it.
+1. Download `HerdrRing.lplug4` from the [latest release](https://github.com/Kvmyk/herdr-mx/releases/latest) and open it.
 2. Options+ asks you to approve **Herdr Ring**, because the plugin is not signed. If it does not ask, click **Restart Logi Plugin Service** in the Options+ settings.
 3. Open Herdr and press the Actions Ring button. The ring is ready.
 
 ## The Herdr ring
 
 It appears when the Herdr window is active.
+
+![The buttons of the ring and the states of an agent](docs/images/ring.png)
 
 | Button | What a click does |
 |---|---|
@@ -85,11 +100,15 @@ To see agents without a Logitech device, run `dotnet run --project src/HerdrRing
 
 Wtyczka daje aplikacji Herdr własne kółko Actions Ring. Pokazuje, którzy agenci czekają, przenosi do nich, zmienia projekty i otwiera mody. Napisy na przyciskach na żywo są po polsku, gdy system jest po polsku.
 
-1. Pobierz `HerdrRing.lplug4` z wydań tego repozytorium i otwórz plik.
+1. Pobierz `HerdrRing.lplug4` z [najnowszego wydania](https://github.com/Kvmyk/herdr-mx/releases/latest) i otwórz plik.
 2. Zatwierdź **Herdr Ring** w Options+. Jeśli nie ma prośby, kliknij w ustawieniach **Restart Logi Plugin Service**.
 3. Otwórz Herdr i naciśnij przycisk Actions Ring.
 
 Żeby uruchamiać Herdr z innych aplikacji, przeciągnij w Options+ przycisk **Herdr** do zwykłego kółka. Przycisk **Mod in a project** jednym kliknięciem uruchamia Herdr i otwiera wybrany mod w wybranym projekcie.
+
+## Contributing
+
+Found a bug or have an idea? [Open an issue](https://github.com/Kvmyk/herdr-mx/issues). For a pull request, run `dotnet test tests/HerdrRing.Tests` first and say which device you tried it on.
 
 ## License
 

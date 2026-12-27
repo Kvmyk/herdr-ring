@@ -1,6 +1,6 @@
 # Wyniki prototypu herdr-ring
 
-Ten plik opisuje prototyp 0.1.0. Próby wersji 0.2.0 są w [docs/manual-checks.md](docs/manual-checks.md).
+Ten plik opisuje prototyp 0.1.0. Próby wersji 0.2.0 są w [manual-checks.md](manual-checks.md).
 
 **Odpowiedź: działa.** Wszystkie trzy cele są spełnione na tym komputerze: przycisk pokazuje stan na żywo, kliknięcie przenosi do agenta, a MX Master 4 wibruje po zablokowaniu. Sprawdzone z jednym prawdziwym agentem (Claude Code).
 

@@ -151,7 +151,7 @@ Assert.Equal(["b", "a", "c"], projects.Select(p => p.Name));       // active fir
 Assert.Equal([true, true, false], projects.Select(p => p.IsOpen));
 Assert.DoesNotContain(projects, p => p.Name == "gone");            // folderExists returned false
 
-Assert.Equal("kubak", new Project(null, @"C:\Users\kubak", @"C:\Users\kubak").ShortName);
+Assert.Equal("anna", new Project(null, @"C:\Users\anna", @"C:\Users\anna").ShortName);
 Assert.Equal("HM", Initials.Of("herdr-mx"));
 Assert.Equal("BL", Initials.Of("blog"));
 Assert.Equal("X", Initials.Of("x"));

@@ -35,7 +35,7 @@ public class ProjectTests
 
     [Fact]
     public void Path_as_a_name_is_shortened_to_its_last_part() =>
-        Assert.Equal("kubak", new Project(null, @"C:\Users\kubak\", @"C:\Users\kubak").ShortName);
+        Assert.Equal("anna", new Project(null, @"C:\Users\anna\", @"C:\Users\anna").ShortName);
 
     [Theory]
     [InlineData("herdr-mx", "HM")]

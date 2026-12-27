@@ -19,18 +19,24 @@ public static class RingArt
     private const string Dashes = "stroke-dasharray=\"54 17.47\" transform=\"rotate(-60 50 50)\"";
     private const string Bubble = "M28 24h44a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H53L38 84V70H28a10 10 0 0 1-10-10V34a10 10 0 0 1 10-10Z";
 
+    // A robot is an agent, >_ is a terminal, and a plus makes a new one. Keep the three apart.
+    private static readonly string Robot = Line("M36 36h28a11 11 0 0 1 11 11v16a11 11 0 0 1-11 11H36a11 11 0 0 1-11-11V47a11 11 0 0 1 11-11ZM50 36V25M16 50v10M84 50v10M41 64h18", Ivory, 5.5)
+        + $"<g fill=\"{Ivory}\"><circle cx=\"50\" cy=\"23\" r=\"4.5\"/><circle cx=\"40\" cy=\"52\" r=\"4.5\"/><circle cx=\"60\" cy=\"52\" r=\"4.5\"/></g>";
+
+    private static readonly string Plus = Badge(Ivory, Line("M77 14.5v17M68.5 23h17", Ink, 5.5));
+
     private static readonly string[] ProjectColours = ["#7a5af0", "#0e8f8a", "#b4578f", "#a8642a", "#5c8a2e", "#c2453f"];
     private static readonly string LogoPath = ReadLogoPath();
 
-    public static string Agents { get; } = Svg(Disc() + Group("translate(-7 -7) scale(1.16)", Line("M34 27h34a7 7 0 0 1 7 7v24M30 37h28a7 7 0 0 1 7 7v20a7 7 0 0 1-7 7H30a7 7 0 0 1-7-7V44a7 7 0 0 1 7-7ZM32 48l7 6-7 6M45 60h9", Ivory, 5)));
+    public static string Agents { get; } = Svg(Disc() + Robot);
 
     public static string Projects { get; } = Svg(Disc() + Group("translate(-7 -6) scale(1.14)", Line("M25 66V35a5 5 0 0 1 5-5h12l7 8h21a5 5 0 0 1 5 5v23a5 5 0 0 1-5 5H30a5 5 0 0 1-5-5Z", Ivory, 5)));
 
-    public static string NewAgent { get; } = Svg(Disc() + Group("translate(-8 -6) scale(1.14)", Line("M52 31H32a7 7 0 0 0-7 7v26a7 7 0 0 0 7 7h34a7 7 0 0 0 7-7V52M35 46l7 6-7 6M48 59h10M69 23v18M60 32h18", Ivory, 5)));
+    public static string NewAgent { get; } = Svg(Disc() + Group("translate(-5 5)", Robot) + Plus);
 
     public static string Mods { get; } = Svg(Disc() + $"<g transform=\"translate(-7 -7) scale(1.14)\" fill=\"none\" stroke=\"{Ivory}\" stroke-width=\"5\" stroke-linejoin=\"round\"><rect x=\"28\" y=\"30\" width=\"17\" height=\"17\" rx=\"4\"/><rect x=\"28\" y=\"54\" width=\"17\" height=\"17\" rx=\"4\"/><rect x=\"52\" y=\"54\" width=\"17\" height=\"17\" rx=\"4\"/><rect x=\"53\" y=\"27\" width=\"17\" height=\"17\" rx=\"4\" transform=\"rotate(45 61.5 35.5)\"/></g>");
 
-    public static string Terminal { get; } = Svg(Disc() + Line("M32 27h36a9 9 0 0 1 9 9v28a9 9 0 0 1-9 9H32a9 9 0 0 1-9-9V36a9 9 0 0 1 9-9ZM35 42l9 8-9 8M52 59h13", Ivory, 6));
+    public static string Terminal { get; } = Svg(Disc() + Line("M24 38l18 17-18 17M50 73h24", Ivory, 8) + Plus);
 
     public static string Changes { get; } = Svg(Disc() + Group("translate(17 17) scale(2.75)", Line("M8.6 6a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0M20.6 18a2.6 2.6 0 1 1-5.2 0a2.6 2.6 0 1 1 5.2 0M6 8.6V14a4 4 0 0 0 4 4h5M12.5 15l3 3-3 3", Ivory, 2.1)));
 

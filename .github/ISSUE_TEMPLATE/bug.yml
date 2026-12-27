@@ -1,0 +1,30 @@
+name: Something does not work
+description: A button, the ring or the vibration behaves wrongly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Logitech device
+      placeholder: MX Master 4
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of Herdr Ring, the Herdr app and Options+
+      placeholder: 0.2.0, 0.1.21, 3.10
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The last lines of %LOCALAPPDATA%\Logi\LogiPluginService\Logs\plugin_logs\HerdrRing.log. Remove folder names you do not want to share.
+      render: text

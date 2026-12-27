@@ -1,0 +1,10 @@
+name: Idea
+description: Suggest a button or a change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do from the ring?
+    validations:
+      required: true

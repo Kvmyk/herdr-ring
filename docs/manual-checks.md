@@ -6,9 +6,9 @@ The log is `%LOCALAPPDATA%\Logi\LogiPluginService\Logs\plugin_logs\HerdrRing.log
 
 | # | Do | Expected | Last result |
 |---|---|---|---|
-| 1 | Open the ring in Herdr | The ring is there without any setup. Dark discs fill the buttons, no square corners or light band | not checked |
-| 2 | Click an agent, a project and a mod in their folders | Herdr shows each of them | not checked |
-| 3 | Click New terminal, Changes, Command palette, and Claude Code in New agent | A terminal tab, the changes view, the palette, an agent tab | not checked |
+| 1 | Open the ring in Herdr | The ring is there without any setup. Dark discs fill the buttons, no square corners or light band | 2026-12-27: works, the user confirmed (MX Master 4) |
+| 2 | Click an agent, a project and a mod in their folders | Herdr shows each of them | 2026-12-27: a mod opened in 0.5 s (log); agent and project not seen in the log |
+| 3 | Click New terminal, Changes, Command palette, and Claude Code in New agent | A terminal tab, the changes view, the palette, an agent tab | 2026-12-27: Changes opened in 0.6 s (log); the others not seen in the log |
 | 4 | Add Herdr and a mod to the ordinary ring, click them from another app | Both are offered in Options+ and work | not checked |
 | 5 | Quit Herdr, click the mod in the ordinary ring | "Starting Herdr…", then Herdr with the mod open | not checked |
 | 6 | Add Mod in a project, choose both, quit Herdr, click | Herdr opens that project with the mod | not checked |
