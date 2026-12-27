@@ -2,8 +2,8 @@
 
 **Run your coding agents from your mouse.** Herdr Ring is a Logitech plugin that gives the [Herdr](https://github.com/herdrdev/herdr) app its own Actions Ring on the MX Master 4 and other Logitech devices.
 
-[![CI](https://github.com/Kvmyk/herdr-mx/actions/workflows/ci.yml/badge.svg)](https://github.com/Kvmyk/herdr-mx/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Kvmyk/herdr-mx)](https://github.com/Kvmyk/herdr-mx/releases/latest)
+[![CI](https://github.com/Kvmyk/herdr-ring/actions/workflows/ci.yml/badge.svg)](https://github.com/Kvmyk/herdr-ring/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Kvmyk/herdr-ring)](https://github.com/Kvmyk/herdr-ring/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
 
@@ -28,7 +28,7 @@
 
 ## Install
 
-1. Download `HerdrRing.lplug4` from the [latest release](https://github.com/Kvmyk/herdr-mx/releases/latest) and open it.
+1. Download `HerdrRing.lplug4` from the [latest release](https://github.com/Kvmyk/herdr-ring/releases/latest) and open it.
 2. Options+ asks you to approve **Herdr Ring**, because the plugin is not signed. If it does not ask, click **Restart Logi Plugin Service** in the Options+ settings.
 3. Open Herdr and press the Actions Ring button. The ring is ready.
 
@@ -100,7 +100,7 @@ To see agents without a Logitech device, run `dotnet run --project src/HerdrRing
 
 Wtyczka daje aplikacji Herdr własne kółko Actions Ring. Pokazuje, którzy agenci czekają, przenosi do nich, zmienia projekty i otwiera mody. Napisy na przyciskach na żywo są po polsku, gdy system jest po polsku.
 
-1. Pobierz `HerdrRing.lplug4` z [najnowszego wydania](https://github.com/Kvmyk/herdr-mx/releases/latest) i otwórz plik.
+1. Pobierz `HerdrRing.lplug4` z [najnowszego wydania](https://github.com/Kvmyk/herdr-ring/releases/latest) i otwórz plik.
 2. Zatwierdź **Herdr Ring** w Options+. Jeśli nie ma prośby, kliknij w ustawieniach **Restart Logi Plugin Service**.
 3. Otwórz Herdr i naciśnij przycisk Actions Ring.
 
@@ -108,7 +108,7 @@ Wtyczka daje aplikacji Herdr własne kółko Actions Ring. Pokazuje, którzy age
 
 ## Contributing
 
-Found a bug or have an idea? [Open an issue](https://github.com/Kvmyk/herdr-mx/issues). For a pull request, run `dotnet test tests/HerdrRing.Tests` first and say which device you tried it on.
+Found a bug or have an idea? [Open an issue](https://github.com/Kvmyk/herdr-ring/issues). For a pull request, run `dotnet test tests/HerdrRing.Tests` first and say which device you tried it on.
 
 ## License
 
